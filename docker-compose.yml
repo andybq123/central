@@ -1,0 +1,14 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "127.0.0.1:18080:8000"
+    restart: unless-stopped
+
+# Não há reverse proxy neste compose: o proxy (Caddy/nginx) já existe no host
+# da VPS e aponta central.brusque.app.br para 127.0.0.1:18080.

@@ -1,0 +1,9 @@
+# Segredos e dados locais — nunca commitar
+.env
+*.db
+*.db-wal
+*.db-shm
+__pycache__/
+*.pyc
+data/
+.venv/

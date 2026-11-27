@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central — Escritório do Ouvidorzinho</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ TELA DE LOGIN ============ -->
+<section id="tela-login" class="tela-login" hidden>
+  <div class="login-caixa">
+    <div class="login-logo" aria-hidden="true">🧭</div>
+    <h1>Central</h1>
+    <p class="login-sub">Escritório do Ouvidorzinho</p>
+    <form id="form-login" autocomplete="on">
+      <label for="login-email">E-mail</label>
+      <input id="login-email" name="email" type="email" required autocomplete="username" placeholder="voce@exemplo.com.br">
+      <label for="login-senha">Senha</label>
+      <input id="login-senha" name="senha" type="password" required autocomplete="current-password" placeholder="Sua senha">
+      <p id="login-erro" class="erro" role="alert" hidden></p>
+      <button type="submit" id="btn-login">Entrar</button>
+    </form>
+    <p class="login-ajuda">Acesso restrito a usuários autorizados. Se você não tem acesso, fale com o administrador.</p>
+  </div>
+</section>
+
+<!-- ============ ESCRITÓRIO ============ -->
+<main id="app" hidden>
+  <header class="topo">
+    <div class="topo-titulo">
+      <span class="topo-icone" aria-hidden="true">🧭</span>
+      <div>
+        <h1>Escritório do Ouvidorzinho</h1>
+        <p id="topo-usuario" class="topo-usuario">Carregando...</p>
+      </div>
+    </div>
+    <div class="topo-acoes">
+      <button id="btn-admin" class="btn btn-secundario" hidden>Administração</button>
+      <button id="btn-sair" class="btn btn-secundario">Sair</button>
+    </div>
+  </header>
+
+  <div id="cena-wrap">
+    <canvas id="cena" aria-label="Escritório 3D com as quatro mesas de trabalho"></canvas>
+    <div id="balao" class="balao" hidden></div>
+    <div id="zz" class="zz" hidden>Zz</div>
+    <div id="cena-dica" class="cena-dica">Arraste para passear, rodinha ou pinça para zoom; toque em um bonequinho ou em uma mesa para falar com ela</div>
+
+    <div class="salas-botoes" role="group" aria-label="Salas do escritório">
+      <button id="btn-sala-principal" class="btn btn-sala" type="button" aria-pressed="true">Sala principal</button>
+      <button id="btn-sala-setores" class="btn btn-sala" type="button" aria-pressed="false">Sala dos Setores</button>
+      <button id="btn-sala-reuniao" class="btn btn-sala" type="button" aria-pressed="false">Sala de Reunião</button>
+      <button id="btn-sala-praca" class="btn btn-sala" type="button" aria-pressed="false">Praça</button>
+      <button id="btn-sala-geral" class="btn btn-sala" type="button" aria-pressed="false">Visão geral</button>
+    </div>
+
+    <div id="medidor-sujeira" class="medidor-sujeira">
+      <span class="medidor-rotulo">Sujeira do escritório</span>
+      <div class="medidor-barra" role="progressbar" aria-label="Nível de sujeira" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="medidor-barra-wrap">
+        <div id="medidor-preenchimento" class="medidor-preenchimento" style="width:0%"></div>
+      </div>
+      <span id="medidor-valor" class="medidor-valor">0% limpo</span>
+      <button id="btn-limpeza" class="btn btn-limpeza">Chamar limpeza</button>
+      <span id="limpeza-status" class="limpeza-status" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <!-- Painel inferior: frentes + atividades recentes -->
+  <section class="painel-inferior" aria-label="Frentes de trabalho">
+    <h2>Frentes de trabalho</h2>
+    <div id="lista-mesas" class="lista-mesas">
+      <p class="carregando">Carregando...</p>
+    </div>
+    <h2>Sala dos Setores</h2>
+    <p class="painel-sub">Uma mesa para cada secretaria da prefeitura. As mesas com ⚠ têm muitas ouvidorias pendentes.</p>
+    <div id="lista-setores" class="lista-mesas">
+      <p class="carregando">Carregando...</p>
+    </div>
+    <h2>Atividades recentes</h2>
+    <ul id="atividades-recentes" class="atividades">
+      <li class="carregando">Carregando...</li>
+    </ul>
+  </section>
+</main>
+
+<!-- ============ DIÁLOGO DA REUNIÃO (Sala de Reunião) ============ -->
+<div id="modal-reuniao" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="reuniao-titulo">
+  <div class="modal-caixa">
+    <button class="modal-fechar" id="reuniao-fechar" aria-label="Fechar">×</button>
+    <h2 id="reuniao-titulo">Sala de Reunião — Mesa 1</h2>
+    <p id="reuniao-quem" class="reuniao-quem">—</p>
+    <p id="reuniao-pedido" class="reuniao-pedido">—</p>
+    <p id="reuniao-resposta" class="reuniao-resposta" hidden>—</p>
+    <p id="reuniao-aguardando" class="reuniao-aguardando" hidden>—</p>
+    <button type="button" id="btn-encerrar-reuniao" class="btn btn-primario">Encerrar conversa</button>
+  </div>
+</div>
+
+<!-- ============ DIÁLOGO DA MESA ============ -->
+<div id="modal-mesa" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mesa-nome">
+  <div class="modal-caixa">
+    <button class="modal-fechar" id="mesa-fechar" aria-label="Fechar">×</button>
+    <h2 id="mesa-nome">Mesa</h2>
+    <p><strong>Status:</strong> <span id="mesa-status">—</span></p>
+    <p><strong>Tarefa atual:</strong> <span id="mesa-tarefa">—</span></p>
+    <p><strong>Último resultado:</strong> <span id="mesa-resultado">—</span></p>
+
+    <div id="setor-relatorio" hidden>
+      <h3>Relatório do setor</h3>
+      <p id="setor-numeros">—</p>
+      <p id="setor-tendencia">—</p>
+      <p id="setor-alerta" class="erro" hidden>⚠ Muitas ouvidorias pendentes neste setor.</p>
+    </div>
+
+    <form id="form-pedido">
+      <label for="pedido-texto" id="pedido-rotulo">Fale com a Mesa</label>
+      <textarea id="pedido-texto" rows="3" placeholder="Escreva seu pedido para esta mesa..." required></textarea>
+      <p id="pedido-sem-permissao" class="erro" hidden>Você não tem permissão para pedir nesta mesa.</p>
+      <p id="pedido-erro" class="erro" role="alert" hidden></p>
+      <p id="pedido-ok" class="ok" role="status" hidden>Pedido enviado.</p>
+      <button type="submit" id="btn-enviar-pedido" class="btn btn-primario">Enviar</button>
+    </form>
+
+    <h3>Seus pedidos nesta mesa</h3>
+    <ul id="lista-pedidos" class="lista-pedidos">
+      <li class="carregando">Carregando...</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ PAINEL DE ADMIN ============ -->
+<div id="modal-admin" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="admin-titulo">
+  <div class="modal-caixa modal-admin">
+    <button class="modal-fechar" id="admin-fechar" aria-label="Fechar">×</button>
+    <h2 id="admin-titulo">Administração de usuários</h2>
+    <p id="admin-erro" class="erro" role="alert" hidden></p>
+
+    <h3>Usuários</h3>
+    <input id="admin-busca" class="admin-busca" type="search" placeholder="Buscar por nome ou e-mail..." aria-label="Buscar usuário por nome ou e-mail">
+    <div id="lista-usuarios" class="lista-usuarios">
+      <p class="carregando">Carregando...</p>
+    </div>
+
+    <h3>Criar usuário</h3>
+    <form id="form-criar-usuario" class="form-admin">
+      <label for="novo-nome">Nome</label>
+      <input id="novo-nome" type="text" required>
+      <label for="novo-email">E-mail</label>
+      <input id="novo-email" type="email" required>
+      <label for="novo-senha">Senha inicial</label>
+      <input id="novo-senha" type="password" required minlength="6">
+      <label class="check"><input id="novo-admin" type="checkbox"> Administrador</label>
+      <fieldset>
+        <legend>Permissões por mesa</legend>
+        <div id="novo-permissoes" class="permissoes-checks"></div>
+      </fieldset>
+      <p id="criar-erro" class="erro" role="alert" hidden></p>
+      <p id="criar-ok" class="ok" role="status" hidden>Usuário criado.</p>
+      <button type="submit" class="btn btn-primario">Criar usuário</button>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
